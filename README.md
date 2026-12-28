@@ -69,6 +69,10 @@ The experiment names follow the article. `Exp_0_prime` to `Exp_4_prime` stand fo
 
 This repository is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The GerDraCor source files are released under CC0 1.0. Their TEI headers additionally name the license of the underlying digital source, in most cases CC BY 3.0 DE and in two cases (`collin-coriolan.xml`, `kotzebue-der-schutzgeist.xml`) CC BY-NC 3.0 DE.
 
+## Use of AI tools
+
+The large language model systema Claude Sonnet 4.6 and Opus 5.6 (Anthropic) were used to assist with code development and with the preparation of this repository for archiving (restructuring files, adapting file paths, and completing the documentation for simplified reuse). The author take full responsibility for the content of this repository.
+
 ## Funding
 
 This project was partly funded through the DFG SPP 2207 Computational Literary Studies (CLS) Young Researcher Visiting Programme for Svenja Guhr's stay at the University of Cologne, Department of Digital Humanities, between March and July 2025.
