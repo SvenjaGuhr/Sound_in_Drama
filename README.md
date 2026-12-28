@@ -2,7 +2,7 @@
 
 Data and code to reproduce the results of the article
 
-> Guhr, Svenja, Janis Pagel, and Nils Reiter (2026). "What Does Drama Sound Like? Sound Analysis of GerDraCor." *Journal of Computational Literary Studies* 5 (2).
+> Guhr, S., Pagel, J. & Reiter, N., (2027). “What Does Drama Sound Like? Sound Analysis of GerDraCor”, Journal of Computational Literary Studies 6(2). doi: [10.48694/jcls.3605](https://doi.org/10.48694/jcls.3605)
 
 An earlier version appeared in the conference reader of the Second Workshop on Computational Drama Analysis at the DraCor Summit 2025, doi: [10.5281/zenodo.16814034](https://doi.org/10.5281/zenodo.16814034).
 
