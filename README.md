@@ -71,7 +71,7 @@ This repository is licensed under [CC BY 4.0](https://creativecommons.org/licens
 
 ## Use of AI tools
 
-The large language model systema Claude Sonnet 4.6 and Opus 5.6 (Anthropic) were used to assist with code development and with the preparation of this repository for archiving (restructuring files, adapting file paths, and completing the documentation for simplified reuse). The author take full responsibility for the content of this repository.
+The large language model systema Claude Sonnet 4.6 and Opus 5.6 (Anthropic) were used to assist with code development and with the preparation of this repository for archiving (restructuring files, adapting file paths, and completing the documentation for simplified reuse). The author takes full responsibility for the content of this repository.
 
 ## Funding
 
