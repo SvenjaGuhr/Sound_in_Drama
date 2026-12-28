@@ -1,0 +1,51 @@
+{
+  "title": "Sound in Drama: Data and Code for \"What Does Drama Sound Like? Sound Analysis of GerDraCor\"",
+  "upload_type": "dataset",
+  "version": "1.0.0",
+  "description": "<p>Data and code to reproduce the results of the article \"What Does Drama Sound Like? Sound Analysis of GerDraCor\" (Guhr, Pagel, and Reiter 2026, <em>Journal of Computational Literary Studies</em>).</p><p>The repository contains twelve German-language plays with manual annotations of character sound and ambient sound (original and augmented version), sound-annotated prose texts, automatically predicted sound annotations for the cross-validation experiments and for 650 plays of the German Drama Corpus (GerDraCor, commit 4ae2f85, June 11, 2025), evaluation scores, and the Python scripts and notebooks for augmentation, post-processing, evaluation, and analysis.</p>",
+  "creators": [
+    {
+      "name": "Guhr, Svenja",
+      "orcid": "0000-0002-7686-3609",
+      "affiliation": "University of California, Berkeley"
+    },
+    {
+      "name": "Pagel, Janis",
+      "orcid": "0000-0003-4370-1483",
+      "affiliation": "University of Cologne"
+    },
+    {
+      "name": "Reiter, Nils",
+      "orcid": "0000-0003-3193-6170",
+      "affiliation": "University of Cologne"
+    }
+  ],
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "language": "deu",
+  "keywords": [
+    "German-language drama",
+    "dramatic texts",
+    "GerDraCor",
+    "annotation",
+    "sound studies",
+    "GermanBERT",
+    "computational literary studies"
+  ],
+  "notes": "Partly funded through the DFG SPP 2207 Computational Literary Studies (CLS) Young Researcher Visiting Programme for Svenja Guhr's stay at the University of Cologne, Department of Digital Humanities, between March and July 2025.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/dracor-org/gerdracor/tree/4ae2f85bded0dd9586ee24db44204dbdc7d2f86f",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.5281/zenodo.16814034",
+      "relation": "references"
+    },
+    {
+      "identifier": "https://svenjaguhr.github.io/sound-in-drama",
+      "relation": "isReferencedBy"
+    }
+  ]
+}

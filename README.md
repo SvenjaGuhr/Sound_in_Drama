@@ -1,113 +1,74 @@
 # Sound in Drama
 
-Repository for the paper **"What Does Drama Sound Like? Sound Analysis of GerDraCor."**
+Data and code to reproduce the results of the article
 
-Guhr, Svenja / Pagel, Janis / Reiter, Nils (2026). "What Does Drama Sound Like? Sound Analysis of GerDraCor." In: *Journal of Computational Literary Studies* 5 (2).
+> Guhr, Svenja, Janis Pagel, and Nils Reiter (2026). "What Does Drama Sound Like? Sound Analysis of GerDraCor." *Journal of Computational Literary Studies* 5 (2).
 
-An earlier version was presented at the Second Workshop on Computational Drama Analysis at the DraCor Summit (Berlin, 3 September 2025). The workshop preprint is available in the conference reader, doi: [10.5281/zenodo.16814034](https://doi.org/10.5281/zenodo.16814034). Workshop slides are in `20250903_Slide_Sound_in_GerDraCor.pdf`, and the current preprint in `202607_Preprint_Guhr_Pagel_Reiter_Sound_in_GerDraCor.pdf`.
+An earlier version appeared in the conference reader of the Second Workshop on Computational Drama Analysis at the DraCor Summit 2025, doi: [10.5281/zenodo.16814034](https://doi.org/10.5281/zenodo.16814034).
 
-A page with interactive supplementary visualizations is available [here](https://svenjaguhr.github.io/sound-in-drama). The static figures in the article correspond to the interactive versions, which allow hovering over individual data points to inspect play titles, years, and genre information.
+## Contents
 
-<img width="2732" height="1003" alt="Sound_in_GerDraCor_Method" src="https://github.com/user-attachments/assets/5c4567f8-35e1-4fd8-abd5-2b31d6c3d4c5" />
+```
+├── code/
+│   ├── 01_augment_stage_directions.py        insert sagt/sagen into elliptical stage directions
+│   ├── 02_postprocessing.ipynb               clean raw predictions
+│   ├── 03_evaluation.ipynb                   score predictions against the gold standard
+│   ├── 04_reverse_augmentation.py            remove the inserted verbs
+│   ├── 05_sound_event_density.ipynb          sound event density, trends, authors, literary movements
+│   └── 06_stage_direction_correlation.ipynb  sound event density and stage direction density
+├── data/
+│   ├── gold_original/                        12 annotated plays, non-augmented (1,747 sound events)
+│   ├── gold_augmented/                       the same 12 plays, augmented (1,828 sound events)
+│   ├── training_prose/                       sound-annotated prose texts (Guhr 2026)
+│   ├── corpus_predictions/                   650 GerDraCor plays with predicted sound events, post-processed
+│   ├── metadata/                             GerDraCor metadata, genres, stage counts, fold split
+│   └── frequent_false_positives.txt          phrase list used in 02
+├── evaluation/
+│   ├── predictions/                          raw and post-processed predictions for the 12 plays, by experiment
+│   └── scores/                               scores reported in the article, by experiment
+└── figures_interactive/                      interactive density plots (HTML, open in any browser)
+```
 
-## Overview
-
-The project adapts a sound-event annotation and recognition method developed for German-language prose (Guhr 2026) to dramatic texts, using the German Drama Corpus ([GerDraCor](https://dracor.org/ger), Fischer et al. 2019). Twelve plays were manually annotated for character and ambient sound events. A pretrained German BERT model was fine-tuned in a series of 3-fold cross-validation experiments, and the resulting model was applied to the wider corpus to study how sound representation varies across periods, literary movements, and authors.
-
-A rule-based **stage direction augmentation** heuristic sits at the center of the method: elliptical stage directions (for example a bare manner adverbial such as *sehr ruhig*) are completed with an inserted speech verb (*sagt* / *sagen*) so that their sound indications resemble the prose training examples. The augmentation is applied before both annotation and prediction, and is reversed after prediction.
+Sound events are encoded with the inline tags `<character_sound>` and `<ambient_sound>`.
 
 ## Installation
 
-Requires **Python 3.10 or newer**.
+Requires Python 3.10 or newer. The tested package versions are listed in `requirements-lock.txt`.
 
 ```bash
 pip install -r requirements.txt
 python -m spacy download de_core_news_sm
-python -m spacy download de_core_news_md
+python -m nltk.downloader punkt_tab
 ```
 
-The two spaCy German models are not on PyPI and must be installed with the two `spacy download` commands above. `de_core_news_sm` is used for the augmentation heuristic and post-processing; `de_core_news_md` is used for the stage-direction frequency analysis.
+## Reproducing the results
 
-## Pipeline
+Please run all files from inside `code/`. New results are written to `output/`, and the archived data remain unchanged.
 
-The numbered files in `code_Notebooks/` run in order. The preprocessing and text-manipulation utilities in the same folder are called by these steps.
+| Result in the article | Run |
+|---|---|
+| Evaluation tables | `03`, once per `CONFIG` and `STAGE` (set in the configuration cell) |
+| Effect of post-processing | `02`, then compare with `evaluation/predictions/<CONFIG>/postprocessed` |
+| Sound event density over time, correlation with text length and number of speakers, authors, literary movements | `05` |
+| Correlation with stage direction density, density by period, correlation matrix | `05`, then `06` |
 
-| Step | File | Purpose |
-|---|---|---|
-| 1 | `01_augment_stage_directions.py` | Insert *sagt* / *sagen* into elliptical stage directions (the augmentation heuristic). |
-| 2 | `02_postprocessing.ipynb` | Clean the model's raw prediction output (merge fragmented spans, remove structural false positives). |
-| 3 | `03_evaluation.ipynb` | Compute token-level, span-detection, span-classification, E-F1, and Gamma agreement scores. |
-| 4 | `04_reverse_augmentation.py` | Remove the inserted verbs and validate the de-augmented text against the original play. |
-| 5 | `05_Sound_in_Drama_Analysis.ipynb` | Sound Event Density (SED) analysis across periods, movements, and authors. |
+The experiment names follow the article. `Exp_0_prime` to `Exp_4_prime` stand for Exp. 0' to Exp. 4'. Experiments trained and tested on original plays (`Prose_only_original`, `Exp_0`, `Exp_1`) are scored against `gold_original`, all others against `gold_augmented`. In each fold, four plays are held out (see `data/metadata/folds.csv`), and the model is trained on the remaining eight plays and the respective number of prose texts.
 
-### Supporting scripts (in `code_Notebooks/`)
+## Scope and limitations
 
-- `20250727_drama_preprocessing.py` — strip page breaks, emphasis, and inline line breaks from the TEI before annotation.
-- `20250730_predicted_xml-file_cleaning.py` — additional post-processing of predicted XML (merging and de-duplicating adjacent sound tags).
-- `remove_false_positive_sounds.py` — delete sound tags whose text matches a known false-positive phrase (see `frequent_false_positives.txt`).
-- `remove_sagt_sagen_from_stage.py` — remove inserted *sagt* / *sagen* directly following a `<stage>` opening.
-- `merge_annotations_into_tei.py` — merge annotations from CSV back into the original GerDraCor TEI.
-- `create_genre_table.py` — extract genre labels from play self-ascriptions in the TEI subtitle.
-- `analyze_stage_frequency.py` — count stage directions and their length relative to spoken text (stage direction density).
-- `prepare_experiment_folders.py` — build the 3-fold cross-validation folder structure (Exp. 0'–4').
-- `sound_stage_correlation.ipynb`, `stage_direction_analysis.ipynb` — correlation of SED with stage direction density and other play-level measures.
+- The models were fine-tuned and applied in the NEISS NTEE environment. The model files are not included, and reproduction therefore starts from the archived predictions.
+- For Exp. 0, the scores are archived without the underlying predictions.
+- The augmented texts in this repository are the versions used in the experiments. Running `01` again yields slightly different insertions.
+- `frequent_false_positives.txt` was completed for this release by comparing raw and post-processed predictions. With this list, `02` reproduces 95 of the 96 archived post-processed files exactly.
+- Gamma is estimated by random sampling, so reruns can deviate by about 0.01 from the archived scores.
+- Notebook `05` counts each distinct wording of a sound event once per play.
+- Predictions are available for 650 of the 731 plays in GerDraCor at commit [`4ae2f85`](https://github.com/dracor-org/gerdracor/tree/4ae2f85bded0dd9586ee24db44204dbdc7d2f86f/tei) (June 11, 2025). The remaining 81 plays are listed in `data/metadata/plays_without_predictions.txt`. The metadata table was retrieved later and lists 768 plays.
+- The augmentation changes whitespace and line breaks, so the annotated plays are not byte-identical to the GerDraCor source.
 
-## Cross-validation experiments
+## License
 
-The twelve annotated plays are rotated across three folds (four held out per fold), with the fold split fixed across all configurations. Prose texts from Guhr (2026) are added in increasing amounts to a constant set of eight augmented plays:
+This repository is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The GerDraCor source files are released under CC0 1.0. Their TEI headers additionally name the license of the underlying digital source, in most cases CC BY 3.0 DE and in two cases (`collin-coriolan.xml`, `kotzebue-der-schutzgeist.xml`) CC BY-NC 3.0 DE.
 
-| Configuration | Drama (augmented) | Prose |
-|---|---|---|
-| Exp. 0' | 8 | 0 |
-| Exp. 2' | 8 | 8 |
-| Exp. 3' | 8 | 16 |
-| Exp. 4' | 8 | 32 |
-| Exp. 1' | 8 | 64 |
+## Funding
 
-Unprimed configurations (Exp. 0, Exp. 1) use the original, non-augmented plays. Per-experiment, per-fold scores are in `evaluation_results_per_experiment_and_fold/`. See the paper for details and discussion.
-
-## Repository structure
-
-```
-Sound_in_Drama/
-├── 202607_Preprint_Guhr_Pagel_Reiter_Sound_in_GerDraCor.pdf
-├── 20250903_Slide_Sound_in_GerDraCor.pdf
-├── README.md
-├── LICENSE
-├── requirements.txt
-├── code_Notebooks/                             pipeline scripts and notebooks (see above)
-├── corpus_gdc-tei/                             GerDraCor TEI source plays
-├── corpus_metadata/                            API metadata, genre, and stage-count tables
-├── training_data_plays_originals/              8 manually annotated plays, non-augmented
-├── training_data_plays_augmented/              the same 8 plays, augmentation applied
-├── training_data_prose/                        64 sound-annotated prose texts (Guhr 2026)
-├── test_data_originals/                        held-out plays, non-augmented
-├── test_data_augmented/                        held-out plays, augmented
-├── experiments/                                3-fold CV folder structure (Exp. 0'–4')
-├── prediction_output_before_postprocessing/    raw model predictions
-├── prediction_output_postprocessed/            predictions after post-processing
-├── evaluation_results_per_experiment_and_fold/ per-fold evaluation scores
-├── results/                                    figures and aggregated analysis output
-├── split_into_2mb_folders/                     corpus split into <2 MB batches for prediction
-├── frequent_false_positives.txt                phrase list for false-positive removal
-└── list_with_unannotated_texts.txt             plays that returned empty prediction output
-```
-
-## Data availability
-
-The GerDraCor source corpus is available from [DraCor](https://github.com/dracor-org/gerdracor). Note that the sound-annotated corpus released here is not byte-identical to the GerDraCor source: the augmentation step alters whitespace and line breaks in the TEI in ways that cannot be reliably reversed, so those changes are retained. Comparisons within the corpus remain valid, since every play was processed identically.
-
-The model returned sound annotations for 650 of the plays; those that produced empty output are listed in `list_with_unannotated_texts.txt` and excluded from the analysis.
-
-## Citation
-
-```bibtex
-@article{guhr2026drama,
-  author  = {Guhr, Svenja and Pagel, Janis and Reiter, Nils},
-  title   = {What Does Drama Sound Like? Sound Analysis of GerDraCor},
-  journal = {Journal of Computational Literary Studies},
-  volume  = {5},
-  number  = {2},
-  year    = {2026}
-}
-```
+This project was partly funded through the DFG SPP 2207 Computational Literary Studies (CLS) Young Researcher Visiting Programme for Svenja Guhr's stay at the University of Cologne, Department of Digital Humanities, between March and July 2025.
